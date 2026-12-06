@@ -6,17 +6,17 @@ workflows:
     '.github/workflows/build-platform.yml':
         - 'mic92/hestia@v3.1.0'
         - 'mic92/niks3-action@v1.12.0'
-        - 'nixos/nix-installer-action@v1.0.0'
+        - 'nixos/nix-installer-action@v1.1.0'
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'mic92/hestia@v3.1.0'
         - 'mic92/niks3-action@v1.12.0'
-        - 'nixos/nix-installer-action@v1.0.0'
+        - 'nixos/nix-installer-action@v1.1.0'
     '.github/workflows/dependabot-automerge.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/hestia-gc.yml':
         - 'mic92/hestia@v3.1.0'
-        - 'nixos/nix-installer-action@v1.0.0'
+        - 'nixos/nix-installer-action@v1.1.0'
     '.github/workflows/verify-lockfile.yml':
         - 'actions/checkout@v7.0.1'
 dependencies:
@@ -35,8 +35,8 @@ dependencies:
         commit: 'sha1-53fc4d8be8e7f3693e1a6be91eede40590b0d1d2'
         owner_id: 96200
         repo_id: 1234569622
-    'nixos/nix-installer-action@v1.0.0':
-        ref: 'v1.0.0'
-        commit: 'sha1-62c1943b776c509394b550f3f983adc14e9212d6'
+    'nixos/nix-installer-action@v1.1.0':
+        ref: 'v1.1.0'
+        commit: 'sha1-525a109640dd0e2661aece85cabc342927c86c4e'
         owner_id: 487568
         repo_id: 1140751168
