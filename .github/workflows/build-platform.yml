@@ -34,7 +34,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(inputs.matrix).packages }}
     steps: &build-steps
-      - uses: NixOS/nix-installer-action@v1.0.0
+      - uses: NixOS/nix-installer-action@v1.1.0
       - uses: Mic92/hestia@v3.1.0
         with:
           version: v3.1.0
