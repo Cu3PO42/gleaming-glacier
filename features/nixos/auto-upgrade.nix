@@ -3,6 +3,10 @@
     origin.inputs.comin.nixosModules.default
   ];
 
+  nixpkgs.overlays = [
+    origin.inputs.comin.overlays.default
+  ];
+
   services.comin = {
     enable = true;
     remotes = [
