@@ -35,7 +35,7 @@ jobs:
       matrix: ${{ fromJSON(inputs.matrix).packages }}
     steps: &build-steps
       - uses: NixOS/nix-installer-action@v1.1.1
-      - uses: Mic92/hestia@v3.1.0
+      - uses: Mic92/hestia@v3.2.0
         with:
           version: v3.1.0
           upstream-cache-filter: true
