@@ -1,0 +1,33 @@
+name: Retry jobs without a runner
+
+on:
+  workflow_run:
+    workflows: [Nix CI]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  retry:
+    name: Rerun Nix CI
+    if: >-
+      ${{ github.repository == 'Cu3PO42/gleaming-glacier'
+          && (github.event.workflow_run.conclusion == 'failure'
+              || github.event.workflow_run.conclusion == 'cancelled') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+      checks: read
+    steps:
+      # workflow_run executes trusted default-branch code, never PR code.
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Rerun if GitHub could not assign a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m ci.retry_unassigned

@@ -68,6 +68,25 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(platforms["aarch64-linux"]["other-packages"]["include"], [arm])
         self.assertCountEqual(query.call_args_list, [unittest.mock.call([root]) for root in dependencies])
 
+    def test_darwin_shares_one_runner_per_phase(self):
+        system = "aarch64-darwin"
+        needed = [row(f"packages.{system}.needed{i}", f"/nix/store/needed{i}.drv", system) for i in range(2)]
+        unused = [row(f"packages.{system}.unused{i}", f"/nix/store/unused{i}.drv", system) for i in range(3)]
+        special = {**row(f"packages.{system}.special", "/nix/store/special.drv", system), "os": ["other"]}
+        config = row("darwinConfigurations.mac", "/nix/store/mac.drv", system)
+        query = Mock(return_value={"/nix/store/needed0.drv", "/nix/store/needed1.drv"})
+        platform = split_matrix({"include": [*needed, *unused, special, config]}, query)["include"][0]
+
+        [packages] = platform["packages"]["include"]
+        self.assertEqual(packages["installables"], "/nix/store/needed0.drv^* /nix/store/needed1.drv^*")
+        self.assertEqual(packages["name"], "2 prerequisite packages/checks")
+        self.assertEqual((packages["system"], packages["os"]), (system, ["runner"]))
+        # A job with its own runner labels must keep its own runner.
+        combined, separate = platform["other-packages"]["include"]
+        self.assertEqual(combined["installables"], " ".join(item["installables"] for item in unused))
+        self.assertEqual(separate, special)
+        self.assertEqual(platform["configurations"]["include"], [config])
+
     def test_empty_or_cached_categories_need_no_query(self):
         package = row("packages.x86_64-linux.package", "/nix/store/package.drv")
         config = row("nixosConfigurations.host", "/nix/store/host.drv")

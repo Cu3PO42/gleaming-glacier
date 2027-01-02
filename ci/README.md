@@ -27,6 +27,9 @@ nodes. A platform with no uncached jobs is skipped. Each platform calls
 independent packages/checks, and configurations. The three phases share one
 install/cache/build/upload step list through the `build-steps` YAML anchor;
 each job declares its own matrix and dependency rules.
+For `aarch64-darwin`, `ci/matrix.py` merges each phase into one job, so a run
+needs at most three macOS runners (more only if jobs set their own runner labels).
+See [macOS runner shortages](#macos-runner-shortages). Linux keeps one job per output.
 The eval job assembles a single `build-config` JSON object containing the
 Nix settings, upstream filter keys, and upload policy, then passes it
 to the reusable workflow. `NIX_CONFIG` is defined once in `ci.yml`.
@@ -73,6 +76,25 @@ cost to keep the workflow simple and test the PR's merge result.
 
 Result aggregation and promotion each have five minutes. Evaluation and cache GC have 30 minutes. Each package/configuration
 build phase and the cached-output backfill have two hours.
+
+## macOS runner shortages
+
+GitHub's hosted arm64 macOS pool is short of machines. Jobs which wait too long
+for a runner are cancelled with "The job was not acquired by Runner of type
+hosted even after multiple attempts". `timeout-minutes` does not affect this.
+
+Combining Darwin jobs reduces how many runners we need. Builds use
+`--keep-going`, so one failing output does not stop the others in its job; the
+log lists every failed derivation. Hestia still caches each successful output.
+
+If a job is cancelled this way anyway, `retry-unassigned.yml` reruns the failed
+and cancelled jobs, up to eight attempts in total. It leaves runs with only
+ordinary failures, manual cancellations, and runs superseded by a newer one
+alone. Like every `workflow_run` workflow, it takes effect once it is on
+`master`, and then covers all branches.
+
+To do the same by hand, use "Re-run failed jobs", which includes cancelled ones. Restarting a single job starts a
+new attempt, and no other job can be restarted until that attempt finishes.
 
 ## Exclusions
 

@@ -17,6 +17,8 @@ workflows:
     '.github/workflows/hestia-gc.yml':
         - 'mic92/hestia@v3.2.0'
         - 'nixos/nix-installer-action@v1.1.1'
+    '.github/workflows/retry-unassigned.yml':
+        - 'actions/checkout@v7.0.1'
     '.github/workflows/verify-lockfile.yml':
         - 'actions/checkout@v7.0.1'
 dependencies:

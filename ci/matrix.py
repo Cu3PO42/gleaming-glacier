@@ -6,6 +6,11 @@ import sys
 from collections import defaultdict
 
 
+# GitHub's macOS pool is short of machines and cancels jobs it cannot assign.
+# Most of these builds take about a minute, so share one runner per phase.
+COMBINED_SYSTEMS = {"aarch64-darwin"}
+
+
 def derivations(row):
     # Hestia groups have multiple installables; drvPath describes only the first.
     return {item.partition("^")[0] for item in row["installables"].split()}
@@ -20,6 +25,22 @@ def query_requisites(roots):
         text=True,
     )
     return set(result.stdout.splitlines())
+
+
+def combine(rows, label):
+    """Merge rows into one per set of runner labels."""
+    groups = defaultdict(list)
+    for row in rows:
+        groups[json.dumps(row["os"])].append(row)
+    return [
+        members[0] if len(members) == 1 else {
+            **members[0],
+            "attr": " ".join(row["attr"] for row in members),
+            "name": f"{len(members)} {label}",
+            "installables": " ".join(row["installables"] for row in members),
+        }
+        for members in groups.values()
+    ]
 
 
 def split_matrix(matrix, requisites=query_requisites):
@@ -42,6 +63,11 @@ def split_matrix(matrix, requisites=query_requisites):
         for row in packages:
             target = required if derivations(row) & dependencies else independent
             target.append(row)
+
+        if system in COMBINED_SYSTEMS:
+            required = combine(required, "prerequisite packages/checks")
+            independent = combine(independent, "independent packages/checks")
+            configurations = combine(configurations, "configurations")
 
         result["include"].append({
             "system": system,
