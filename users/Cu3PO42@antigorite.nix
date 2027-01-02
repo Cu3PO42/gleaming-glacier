@@ -9,7 +9,6 @@
       "copilot"
       "cli"
       "rust"
-      "wezterm"
       "link-config"
       "darwin/base"
       "darwin/wm"
