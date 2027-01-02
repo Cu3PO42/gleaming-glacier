@@ -12,7 +12,7 @@
     kde-material-you-colors
     materialyoucolor
     libsass
-    material-color-utilities
+    (material-color-utilities.overrideAttrs (final: old: { buildInputs = old.buildInputs or [] ++ [packaging]; }))
     setproctitle
     click
     loguru
