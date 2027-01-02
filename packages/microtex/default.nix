@@ -5,7 +5,6 @@
 
   tinyxml-2,
   gtkmm3,
-  gtksourceviewmm,
   cairomm_1_0,
   fontconfig,
 
@@ -29,7 +28,6 @@
   buildInputs = [
     gtkmm3
     tinyxml-2
-    gtksourceviewmm
     cairomm_1_0
     fontconfig
   ];
