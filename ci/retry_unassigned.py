@@ -50,9 +50,8 @@ def retry(api, run):
         print("No retry: a newer run exists")
         return False
 
-    # Rerun everything: evaluation omits outputs which are already cached, so
-    # only the missing ones are scheduled again.
-    api.request(f"actions/runs/{run['id']}/rerun", "POST")
+    # GitHub includes cancelled jobs in a rerun of the failed ones.
+    api.request(f"actions/runs/{run['id']}/rerun-failed-jobs", "POST")
     print(f"Started attempt {attempt + 1}: {len(cancelled)} jobs never got a runner")
     return True
 

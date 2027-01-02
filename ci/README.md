@@ -87,14 +87,13 @@ Combining Darwin jobs reduces how many runners we need. Builds use
 `--keep-going`, so one failing output does not stop the others in its job; the
 log lists every failed derivation. Hestia still caches each successful output.
 
-If a job is cancelled this way anyway, `retry-unassigned.yml` reruns Nix CI, up
-to eight attempts in total. It leaves ordinary failures, manual cancellations,
-and runs superseded by a newer one alone. It reruns the whole workflow because
-evaluation omits cached outputs, leaving only the missing ones to build. Like
-every `workflow_run` workflow, it takes effect once it is on `master`, and then
-covers all branches.
+If a job is cancelled this way anyway, `retry-unassigned.yml` reruns the failed
+and cancelled jobs, up to eight attempts in total. It leaves runs with only
+ordinary failures, manual cancellations, and runs superseded by a newer one
+alone. Like every `workflow_run` workflow, it takes effect once it is on
+`master`, and then covers all branches.
 
-To do the same by hand, use "Re-run all jobs". Restarting a single job starts a
+To do the same by hand, use "Re-run failed jobs", which includes cancelled ones. Restarting a single job starts a
 new attempt, and no other job can be restarted until that attempt finishes.
 
 ## Exclusions

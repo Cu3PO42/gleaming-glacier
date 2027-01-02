@@ -36,7 +36,7 @@ class RetryTests(unittest.TestCase):
         )
         result = retry(api, workflow_run)
         posts = [call.args for call in api.request.call_args_list if "POST" in call.args]
-        self.assertEqual(posts, [("actions/runs/10/rerun", "POST")] if result else [])
+        self.assertEqual(posts, [("actions/runs/10/rerun-failed-jobs", "POST")] if result else [])
         return result
 
     def test_retries_unassigned_jobs(self):
