@@ -13,7 +13,6 @@
     "tailscale-app"
     "utm"
     "visual-studio-code"
-    "wezterm"
     "zen"
   ];
   homebrew.taps = [
