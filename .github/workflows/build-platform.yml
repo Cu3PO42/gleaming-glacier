@@ -55,7 +55,8 @@ jobs:
         run: |
           read -r -a installables <<< "$INSTALLABLES"
           "$HESTIA_BIN" prefetch "${installables[@]}"
-          nix build -L --no-link --print-out-paths "${installables[@]}" > "$RUNNER_TEMP/build-outputs"
+          # Combined jobs hold several outputs: one failure must not hide the rest.
+          nix build -L --keep-going --no-link --print-out-paths "${installables[@]}" > "$RUNNER_TEMP/build-outputs"
       - name: Push outputs to niks3
         if: fromJSON(inputs.build-config).cacheUpload
         env:
